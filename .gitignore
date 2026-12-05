@@ -35,3 +35,7 @@ next-env.d.ts
 Thumbs.db
 
 .env
+
+# Other env files and backups (may hold secrets)
+.env.*
+*.env.bak
