@@ -52,6 +52,8 @@ export interface StoredUser {
   stamp?: string | null;
   billing_template?: string;
   tour_completed?: boolean;
+  /** false only for accounts created with the new signup flow that have not finished/skipped company setup. */
+  onboarding_done?: boolean;
 }
 
 export function storeUser(user: StoredUser) {

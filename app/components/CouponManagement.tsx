@@ -14,6 +14,7 @@ interface Coupon {
   max_redemptions: number | null;
   redeemed_count: number;
   is_active: boolean;
+  is_public?: boolean;
 }
 
 interface FormState {
@@ -25,11 +26,12 @@ interface FormState {
   valid_until: string;
   max_redemptions: string;
   is_active: boolean;
+  is_public: boolean;
 }
 
 const EMPTY: FormState = {
   code: "", kind: "free", discount_percent: "20", free_days: "60",
-  valid_from: "", valid_until: "", max_redemptions: "", is_active: true,
+  valid_from: "", valid_until: "", max_redemptions: "", is_active: true, is_public: false,
 };
 
 // API timestamps are naive UTC; <input type="date"> works with plain YYYY-MM-DD.
@@ -80,6 +82,7 @@ export default function CouponManagement() {
       valid_until: toDate(c.valid_until),
       max_redemptions: c.max_redemptions != null ? String(c.max_redemptions) : "",
       is_active: c.is_active,
+      is_public: !!c.is_public,
     });
     setFormError("");
     setEditing(c.code);
@@ -99,6 +102,7 @@ export default function CouponManagement() {
       valid_until: `${form.valid_until}T23:59:59`, // valid through the whole end date
       max_redemptions: form.max_redemptions ? Number(form.max_redemptions) : null,
       is_active: form.is_active,
+      is_public: form.is_public,
     };
     setSaving(true);
     try {
@@ -158,7 +162,7 @@ export default function CouponManagement() {
               const st = statusOf(c);
               return (
                 <tr key={c.code} className="border-t border-slate-100">
-                  <td className="px-4 py-3 font-mono font-bold text-slate-900">{c.code}</td>
+                  <td className="px-4 py-3 font-mono font-bold text-slate-900">{c.code}{c.is_public && <span className="ml-2 align-middle px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 font-sans">Public</span>}</td>
                   <td className="px-4 py-3">{c.discount_percent >= 100 ? "100% off (free)" : `${c.discount_percent}% off`}</td>
                   <td className="px-4 py-3">{c.free_days ? `${c.free_days} days` : "Plan length"}</td>
                   <td className="px-4 py-3 whitespace-nowrap">{show(c.valid_from)} → {show(c.valid_until)}</td>
@@ -232,6 +236,13 @@ export default function CouponManagement() {
 
             <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Active
+            </label>
+
+            <label className="flex items-start gap-2 text-sm font-semibold text-slate-700">
+              <input type="checkbox" className="mt-1" checked={form.is_public} onChange={(e) => setForm({ ...form, is_public: e.target.checked })} />
+              <span>Show in "View all coupons"
+                <span className="block text-xs font-medium text-slate-500">Listed to people choosing a plan at signup. Leave off for private or partner codes.</span>
+              </span>
             </label>
 
             <div className="flex justify-end gap-2 pt-2">

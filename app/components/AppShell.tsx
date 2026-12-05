@@ -5,6 +5,7 @@ import Sidebar from "./Sidebar";
 import { getToken } from "../lib/session";
 import { TourProvider } from "./tour/TourProvider";
 import { CLOSE_SIDEBAR_EVENT } from "./tour/events";
+import OnboardingPopup from "./OnboardingPopup";
 
 const COLLAPSE_KEY = "spacio-sidebar-collapsed";
 export const TOGGLE_SIDEBAR_EVENT = "spacio:toggle-sidebar";
@@ -51,6 +52,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         onCloseMobile={() => setMobileOpen(false)}
       />
       <div className={`transition-[padding] duration-200 ${collapsed ? "lg:pl-[76px]" : "lg:pl-64"}`}>{children}</div>
+      <OnboardingPopup />
     </div>
     </TourProvider>
   );
